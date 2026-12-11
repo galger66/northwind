@@ -93,7 +93,9 @@
 
 .toplinks {
   display: flex;
-  gap: 18px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px 18px;
 }
 
 .toplinks a {
@@ -406,6 +408,71 @@
 .bad {
   color: var(--color-danger);
   font-weight: 600;
+}
+
+.defs.stacked div {
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.quiz {
+  max-width: 40em;
+  margin-top: 20px;
+}
+
+.quiz h3 {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.choices {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.choices button {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--color-ink);
+  font-size: 16px;
+  text-align: left;
+}
+
+.choices button[aria-pressed="true"] {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.score {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 56px;
+  line-height: 1;
+}
+
+.misses {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.misses strong,
+.misses span {
+  display: block;
+}
+
+.misses span {
+  color: var(--color-muted);
 }
 
 .people {
