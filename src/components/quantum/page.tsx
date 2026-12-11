@@ -102,6 +102,59 @@ const outsideCourses: { group: string; items: { name: string; who: string; detai
   },
 ];
 
+const people: { name: string; role: string; href: string; photo: string; email?: string }[] = [
+  {
+    name: "Geoffrey Hinton",
+    role: "Helped create the methods behind modern AI. University of Toronto.",
+    href: "https://www.cs.toronto.edu/~hinton/",
+    photo: "/people/hinton.jpg",
+  },
+  {
+    name: "Yoshua Bengio",
+    role: "Leads Mila, an AI research lab in Montreal. Press office: medias@mila.quebec.",
+    href: "https://mila.quebec/en/directory/yoshua-bengio",
+    photo: "/people/bengio.jpg",
+  },
+  {
+    name: "Fei-Fei Li",
+    role: "Built ImageNet, the picture set that taught computers to see. Stanford.",
+    href: "https://fsi.stanford.edu/people/fei-fei-li",
+    photo: "/people/fei-fei-li.jpg",
+    email: "feifeili@cs.stanford.edu",
+  },
+  {
+    name: "Demis Hassabis",
+    role: "Leads Google DeepMind, the lab behind several well-known AI systems.",
+    href: "https://deepmind.google/about/",
+    photo: "/people/hassabis.jpg",
+  },
+  {
+    name: "Peter Shor",
+    role: "Showed a quantum computer could break some everyday codes. MIT.",
+    href: "https://math.mit.edu/directory/profile.html?pid=247",
+    photo: "/people/shor.jpg",
+  },
+  {
+    name: "Michelle Simmons",
+    role: "Builds quantum switches out of single atoms. UNSW Sydney.",
+    href: "https://www.unsw.edu.au/staff/michelle-simmons",
+    photo: "/people/simmons.jpg",
+    email: "michelle.simmons@unsw.edu.au",
+  },
+  {
+    name: "Jay Gambetta",
+    role: "Leads IBM’s work on quantum computers.",
+    href: "https://research.ibm.com/people/jay-gambetta",
+    photo: "/people/gambetta.jpg",
+  },
+  {
+    name: "John Preskill",
+    role: "Studies what quantum computers can and cannot do. Caltech.",
+    href: "https://preskill.caltech.edu/",
+    photo: "/people/preskill.jpg",
+  },
+];
+
 const stepNames: Record<GateName | "CNOT", string> = {
   H: "Mix",
   X: "Flip",
@@ -204,6 +257,7 @@ export function QuantumPage() {
           <a href="#words">In words</a>
           <a href="#explain">Explain</a>
           <a href="#courses">Free courses</a>
+          <a href="#people">People</a>
         </nav>
       </header>
       <main id="top">
@@ -421,6 +475,29 @@ export function QuantumPage() {
           ) : (
             <p className="hint">Nothing is sent until you click.</p>
           )}
+        </section>
+
+        <section className="method" id="people" aria-labelledby="people-title">
+          <p className="kicker">People</p>
+          <h2 id="people-title">People behind the work</h2>
+          <p className="lede">
+            An email is shown only when that person publishes it on their own official page. Otherwise the link is their public page, not a private inbox.
+          </p>
+          <div className="people">
+            {people.map((person) => (
+              <article key={person.name}>
+                <img src={person.photo} alt={person.name} />
+                <h3>{person.name}</h3>
+                <p>{person.role}</p>
+                <a href={person.href} target="_blank" rel="noopener noreferrer">
+                  Official page
+                </a>
+                {person.email ? (
+                  <a href={`mailto:${person.email}`}>{person.email}</a>
+                ) : null}
+              </article>
+            ))}
+          </div>
         </section>
 
         <section className="method" id="courses" aria-labelledby="courses-title">
