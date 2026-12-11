@@ -47,6 +47,61 @@ const lessons: { title: string; action: string; body: string; steps: Step[] }[] 
   },
 ];
 
+const outsideCourses: { group: string; items: { name: string; who: string; detail: string; href: string }[] }[] = [
+  {
+    group: "AI",
+    items: [
+      {
+        name: "Elements of AI",
+        who: "University of Helsinki",
+        detail: "A free start. No coding.",
+        href: "https://www.elementsofai.com/",
+      },
+      {
+        name: "Machine Learning Crash Course",
+        who: "Google",
+        detail: "Short videos and practice.",
+        href: "https://developers.google.com/machine-learning/crash-course",
+      },
+      {
+        name: "Practical Deep Learning",
+        who: "fast.ai",
+        detail: "A free coding course.",
+        href: "https://course.fast.ai/",
+      },
+      {
+        name: "Hugging Face Learn",
+        who: "Hugging Face",
+        detail: "Free lessons on modern AI.",
+        href: "https://huggingface.co/learn",
+      },
+    ],
+  },
+  {
+    group: "Quantum AI",
+    items: [
+      {
+        name: "IBM Quantum Learning",
+        who: "IBM",
+        detail: "Free quantum courses, including machine learning.",
+        href: "https://quantum.cloud.ibm.com/learning/en",
+      },
+      {
+        name: "Quantum machine learning",
+        who: "PennyLane",
+        detail: "Free guides on AI that uses quantum steps.",
+        href: "https://pennylane.ai/quantum-machine-learning",
+      },
+      {
+        name: "Quantum katas",
+        who: "Microsoft",
+        detail: "Free practice problems you solve as you go.",
+        href: "https://learn.microsoft.com/en-us/azure/quantum/tutorial-qdk-intro-to-katas",
+      },
+    ],
+  },
+];
+
 const stepNames: Record<GateName | "CNOT", string> = {
   H: "Mix",
   X: "Flip",
@@ -148,6 +203,7 @@ export function QuantumPage() {
           <a href="#bench">Try it</a>
           <a href="#words">In words</a>
           <a href="#explain">Explain</a>
+          <a href="#courses">Free courses</a>
         </nav>
       </header>
       <main id="top">
@@ -365,6 +421,33 @@ export function QuantumPage() {
           ) : (
             <p className="hint">Nothing is sent until you click.</p>
           )}
+        </section>
+
+        <section className="method" id="courses" aria-labelledby="courses-title">
+          <p className="kicker">Free courses</p>
+          <h2 id="courses-title">Keep learning on these sites</h2>
+          <p className="lede">
+            These lessons are free to read. A certificate, if one is offered, may cost money. Each link opens the other site.
+          </p>
+          <div className="course-cols">
+            {outsideCourses.map((group) => (
+              <div key={group.group}>
+                <h3>{group.group}</h3>
+                <ul className="course-list">
+                  {group.items.map((item) => (
+                    <li key={item.href}>
+                      <a href={item.href} target="_blank" rel="noopener noreferrer">
+                        <strong>{item.name}</strong>
+                        <span>
+                          {item.who}. {item.detail}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </section>
       </main>
       <footer className="foot">
