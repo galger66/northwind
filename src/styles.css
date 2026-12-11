@@ -156,6 +156,35 @@
   margin: 16px 0 0;
 }
 
+.plain-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  max-width: 760px;
+  margin-top: 28px;
+}
+
+.plain-pair article {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  padding: 16px 16px 18px;
+  background: #fffdf8;
+}
+
+.plain-pair h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.plain-pair p {
+  margin: 8px 0 0;
+  color: var(--color-muted);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
 .go {
   display: inline-flex;
   align-items: center;
@@ -601,7 +630,8 @@
   .readout,
   .defs div,
   .course-cols,
-  .people {
+  .people,
+  .plain-pair {
     grid-template-columns: 1fr;
   }
 

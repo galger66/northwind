@@ -267,11 +267,22 @@ export function QuantumPage() {
       </header>
       <main id="top">
         <section className="hero">
-          <p className="kicker">Two switches</p>
-          <h1>See what two special switches would show, in plain words.</h1>
-          <p className="lede">
-            A normal switch is only off or on. These two can be a mix of both until you look. Add a step and the page shows how likely each result is.
-          </p>
+          <p className="kicker">Start here</p>
+          <h1>AI practiced. Quantum AI is still deciding.</h1>
+          <div className="plain-pair">
+            <article>
+              <h2>AI</h2>
+              <p>
+                A computer that got good at a job by seeing lots of examples. It learned the game by playing it, not by reading the rulebook cover to cover.
+              </p>
+            </article>
+            <article>
+              <h2>Quantum AI</h2>
+              <p>
+                The same idea, but some of the work uses switches that have not picked off or on yet. They are sitting on the fence. Both sides of it. Until you look.
+              </p>
+            </article>
+          </div>
           <a className="go" href="#learn">
             Start the lesson
           </a>
