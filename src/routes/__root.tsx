@@ -3,20 +3,20 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "Northwind";
+const APP_NAME = "AI Quantum";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Northwind — Ship customer updates in minutes" },
+      { title: "AI Quantum — a two-qubit circuit you can run" },
       {
         name: "description",
         content:
-          "Northwind turns your changelog, docs, and support answers into one always-current source your whole team can trust.",
+          "Add gates, see the exact two-qubit probabilities, then ask for an explanation of that measurement.",
       },
-      { name: "theme-color", content: "#fffcfa" },
+      { name: "theme-color", content: "#f3f0e8" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
