@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Atom, Eraser, RotateCcw } from "lucide-react";
 import { BeginnerTest, Definitions } from "./test";
+import { Ticker } from "./ticker";
 import { Updates } from "./updates";
 import { explainCircuit } from "./explain";
 import { runCircuit, starter, type GateName, type Qubit, type Step } from "./math";
@@ -552,6 +553,7 @@ export function QuantumPage() {
         <span>AI Quantum</span>
         <span>The bars are the chances. The sentence under them says the same thing in words.</span>
       </footer>
+      <Ticker />
     </>
   );
 }
