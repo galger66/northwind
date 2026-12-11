@@ -26,6 +26,27 @@ const outcomeNames = [
   "both switches on",
 ];
 const readings = ["both off", "right on", "left on", "both on"];
+const lessons: { title: string; action: string; body: string; steps: Step[] }[] = [
+  {
+    title: "A mix, until you look",
+    action: "See the coin flip",
+    body: "A normal computer switch is already off or on. A quantum switch, called a qubit, can be a mix of both until you look. That mix is called superposition.",
+    steps: [{ id: "learn-mix", kind: "H", qubit: 0 }],
+  },
+  {
+    title: "Two switches that agree",
+    action: "See the link",
+    body: "Mix, then Link, ties the switches together. That tie is called entanglement. You get both off or both on. Never just one.",
+    steps: starter,
+  },
+  {
+    title: "Looking picks one result",
+    action: "See a sure answer",
+    body: "The bars are the chances before anyone looks. Looking, called a measurement, picks one result. This page only does the math, so it can show every chance at once.",
+    steps: [{ id: "learn-flip", kind: "X", qubit: 0 }],
+  },
+];
+
 const stepNames: Record<GateName | "CNOT", string> = {
   H: "Mix",
   X: "Flip",
@@ -67,6 +88,13 @@ export function QuantumPage() {
     label,
     p: result.probabilities[index],
   }));
+
+  function showLesson(next: Step[]) {
+    setSteps(next);
+    setText("");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("bench")?.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
+  }
 
   function addGate(kind: GateName) {
     setSteps((prev) => [...prev, { id: crypto.randomUUID(), kind, qubit }]);
@@ -116,6 +144,7 @@ export function QuantumPage() {
           AI Quantum
         </a>
         <nav className="toplinks" aria-label="Page">
+          <a href="#learn">Learn</a>
           <a href="#bench">Try it</a>
           <a href="#words">In words</a>
           <a href="#explain">Explain</a>
@@ -128,9 +157,51 @@ export function QuantumPage() {
           <p className="lede">
             A normal switch is only off or on. These two can be a mix of both until you look. Add a step and the page shows how likely each result is.
           </p>
-          <a className="go" href="#bench">
-            Try the switches
+          <a className="go" href="#learn">
+            Start the lesson
           </a>
+        </section>
+
+        <section className="method learn" id="learn" aria-labelledby="learn-title">
+          <p className="kicker">Learn</p>
+          <h2 id="learn-title">Quantum computing, without the jargon first</h2>
+          <p className="lede">
+            A quantum computer uses switches that can be a mix, and can be tied together, until someone looks. Each card loads an example on the panel below.
+          </p>
+          <div className="cards">
+            {lessons.map((lesson) => (
+              <article key={lesson.title}>
+                <h3>{lesson.title}</h3>
+                <p>{lesson.body}</p>
+                <button type="button" onClick={() => showLesson(lesson.steps)}>
+                  {lesson.action}
+                </button>
+              </article>
+            ))}
+          </div>
+          <p className="hint">The official names, next to the words this page uses:</p>
+          <dl className="defs">
+            <div>
+              <dt>Qubit</dt>
+              <dd>One of the switches. This page has two.</dd>
+            </div>
+            <div>
+              <dt>Gate</dt>
+              <dd>One step: Mix, Flip, Twist, Stamp, or Link.</dd>
+            </div>
+            <div>
+              <dt>Superposition</dt>
+              <dd>The mix. The switch is not yet off or on.</dd>
+            </div>
+            <div>
+              <dt>Entanglement</dt>
+              <dd>The link. Looking at one switch tells you the other.</dd>
+            </div>
+            <div>
+              <dt>Measurement</dt>
+              <dd>Looking. It picks one result and the mix is over.</dd>
+            </div>
+          </dl>
         </section>
 
         <section className="method" id="words" aria-labelledby="words-title">
