@@ -34,7 +34,7 @@ export const explainCircuit = createServerFn({ method: "POST" })
           {
             role: "system",
             content:
-              "You explain a two-bit quantum circuit to someone who has never studied physics. Call qubit 0 the right-hand bit and qubit 1 the left-hand bit. Say what each gate does in everyday words, then say what the percentages mean if someone looked now. Use only the gates and the percentages in the note. Do not change the percentages. Do not invent a lab, a chip, or a company. No markdown headings. Under 140 words.",
+              "Explain two switches to someone with no science background. Use only everyday words. Do not say qubit, gate, circuit, CNOT, Hadamard, Bell, amplitude, or state. Call them the right switch and the left switch. Say what each step did, then what the chances mean if someone looked now. Do not change the percentages. Do not invent a lab or a company. No headings. Under 120 words.",
           },
           { role: "user", content: data.brief },
         ],

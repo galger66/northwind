@@ -2,16 +2,17 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Atom, Eraser, RotateCcw } from "lucide-react";
 import { explainCircuit } from "./explain";
-import { BASIS, runCircuit, starter, stepLabel, type GateName, type Qubit, type Step } from "./math";
+import { runCircuit, starter, type GateName, type Qubit, type Step } from "./math";
 
 const gates: GateName[] = ["H", "X", "Y", "Z"];
 
 function tapeText(step: Step) {
-  const side = (bit: Qubit) => (bit === 0 ? "right bit" : "left bit");
+  const side = (bit: Qubit) => (bit === 0 ? "right switch" : "left switch");
   if (step.kind === "CNOT") return `If the ${side(step.control)} is on, flip the ${side(step.target)}`;
   if (step.kind === "H") return `Mix the ${side(step.qubit)}`;
   if (step.kind === "X") return `Flip the ${side(step.qubit)}`;
-  return `${step.kind} on the ${side(step.qubit)}`;
+  if (step.kind === "Y") return `Twist the ${side(step.qubit)}`;
+  return `Stamp the ${side(step.qubit)}`;
 }
 
 function pct(value: number) {
@@ -19,11 +20,19 @@ function pct(value: number) {
 }
 
 const outcomeNames = [
-  "both bits off (00)",
-  "only the right bit on (01)",
-  "only the left bit on (10)",
-  "both bits on (11)",
+  "both switches off",
+  "only the right switch on",
+  "only the left switch on",
+  "both switches on",
 ];
+const readings = ["both off", "right on", "left on", "both on"];
+const stepNames: Record<GateName | "CNOT", string> = {
+  H: "Mix",
+  X: "Flip",
+  Y: "Twist",
+  Z: "Stamp",
+  CNOT: "Link",
+};
 
 function plainReadout(probabilities: number[]) {
   const live = probabilities
@@ -54,7 +63,7 @@ export function QuantumPage() {
   const [busy, setBusy] = useState(false);
 
   const result = useMemo(() => runCircuit(steps), [steps]);
-  const rows = BASIS.map((label, index) => ({
+  const rows = readings.map((label, index) => ({
     label,
     p: result.probabilities[index],
   }));
@@ -81,9 +90,13 @@ export function QuantumPage() {
     setBusy(true);
     setError("");
     setText("");
-    const lines = steps.length ? steps.map((step, index) => `${index + 1}. ${stepLabel(step)}`) : ["No gates. The register stays |00⟩."];
-    const probs = BASIS.map((label, index) => `${label} ${pct(result.probabilities[index])}`).join(", ");
-    const brief = `Circuit, qubit 0 is the right-hand bit, start from |00⟩:\n${lines.join("\n")}\nMeasured probabilities: ${probs}.`;
+    const lines = steps.length
+      ? steps.map((step, index) => `${index + 1}. ${tapeText(step)}`)
+      : ["No steps. Both switches stay off."];
+    const probs = readings
+      .map((label, index) => `${label} ${pct(result.probabilities[index])}`)
+      .join(", ");
+    const brief = `Start with both switches off.\nSteps:\n${lines.join("\n")}\nChances if you looked now: ${probs}.`;
     try {
       const answer = await explainCircuit({ data: { brief } });
       if (!answer.ok) setError(answer.error);
@@ -103,20 +116,20 @@ export function QuantumPage() {
           AI Quantum
         </a>
         <nav className="toplinks" aria-label="Page">
-          <a href="#bench">Bench</a>
+          <a href="#bench">Try it</a>
           <a href="#words">In words</a>
           <a href="#explain">Explain</a>
         </nav>
       </header>
       <main id="top">
         <section className="hero">
-          <p className="kicker">Two qubits, calculated here</p>
-          <h1>Build a tiny quantum circuit and read the result in plain words.</h1>
+          <p className="kicker">Two switches</p>
+          <h1>See what two special switches would show, in plain words.</h1>
           <p className="lede">
-            A normal computer bit is only off or on. A quantum bit can be a mix of both until you look. This page uses two of them, does the math in your browser, and tells you the chance of each reading.
+            A normal switch is only off or on. These two can be a mix of both until you look. Add a step and the page shows how likely each result is.
           </p>
           <a className="go" href="#bench">
-            Open the bench
+            Try the switches
           </a>
         </section>
 
@@ -125,67 +138,71 @@ export function QuantumPage() {
           <h2 id="words-title">What the pieces mean</h2>
           <div className="cards">
             <article>
-              <h3>Two bits</h3>
-              <p>The right-hand number is bit 0. The left-hand number is bit 1. So 10 means the left bit is on and the right bit is off.</p>
+              <h3>Two switches</h3>
+              <p>One on the right, one on the left. A result is simply which of them are on.</p>
             </article>
             <article>
-              <h3>A gate</h3>
-              <p>A gate is one step. It does not show you a number. It changes the mix, the way turning a dial changes what you would see if you looked.</p>
+              <h3>A step</h3>
+              <p>One change. It does not hand you the answer. It changes what you would see if you looked.</p>
             </article>
             <article>
               <h3>The bars</h3>
-              <p>Each bar is the chance of that pair if you looked right now. They always add up to 100%. This is a calculation, not a quantum chip in a lab.</p>
+              <p>How likely each result is if you looked right now. They always add up to 100%. This is math on the page, not a machine in a lab.</p>
             </article>
           </div>
           <dl className="defs">
             <div>
-              <dt>H</dt>
-              <dd>Turns a sure 0 or 1 into an even coin flip, or turns that coin flip back into a sure bit.</dd>
+              <dt>Mix</dt>
+              <dd>Turns a sure off or on into a fair coin flip, or turns that coin flip back into a sure answer.</dd>
             </div>
             <div>
-              <dt>X</dt>
-              <dd>Flips the selected bit. Off becomes on, on becomes off. Like a light switch.</dd>
+              <dt>Flip</dt>
+              <dd>Off becomes on. On becomes off. Like a light switch.</dd>
             </div>
             <div>
-              <dt>Y and Z</dt>
-              <dd>Also change the bit, including a hidden twist the bars cannot show. Two circuits can share the same percentages and still be different.</dd>
+              <dt>Twist</dt>
+              <dd>Changes the switch in a way the bars sometimes hide. The chances can stay the same.</dd>
             </div>
             <div>
-              <dt>CNOT</dt>
-              <dd>If the selected bit is on, flip the other bit. That is how the two bits become linked. The starter does this after H, so you only ever see 00 or 11.</dd>
+              <dt>Stamp</dt>
+              <dd>Another hidden change. Two different setups can show the same bars.</dd>
+            </div>
+            <div>
+              <dt>Link</dt>
+              <dd>If the switch you picked is on, flip the other one. The starting example does Mix, then Link, so you only see both off or both on.</dd>
             </div>
           </dl>
         </section>
 
         <section className="bench" id="bench" aria-labelledby="bench-title">
           <div className="bench-copy">
-            <p className="kicker">Bench</p>
-            <h2 id="bench-title">Try it</h2>
+            <p className="kicker">Try it</p>
+            <h2 id="bench-title">Add a step</h2>
             <p>
-              Pick a bit, then add a step. The selected bit is the one you change. CNOT uses that bit as the switch and flips the other bit only when the switch is on.
+              Pick a switch, then press a step. Link uses the switch you picked: if that one is on, it flips the other.
             </p>
-            <p className="hint">{qubit === 0 ? "Selected: the right-hand bit." : "Selected: the left-hand bit."}</p>
-            <div className="qubit-pick" role="group" aria-label="Which qubit">
+            <p className="hint">{qubit === 0 ? "Selected: the right switch." : "Selected: the left switch."}</p>
+            <div className="qubit-pick" role="group" aria-label="Which switch">
               {([0, 1] as const).map((bit) => (
                 <button key={bit} type="button" aria-pressed={qubit === bit} onClick={() => setQubit(bit)}>
-                  {bit === 0 ? "Right bit" : "Left bit"}
+                  {bit === 0 ? "Right switch" : "Left switch"}
                 </button>
               ))}
             </div>
-            <div className="gate-row" role="group" aria-label="Add a gate">
+            <div className="gate-row" role="group" aria-label="Add a step">
               {gates.map((gate) => (
                 <button key={gate} type="button" onClick={() => addGate(gate)}>
-                  {gate}
+                  {stepNames[gate]}
                 </button>
               ))}
               <button type="button" onClick={addCnot}>
-                CNOT
+                Link
               </button>
             </div>
             <div className="tape-actions">
               <button type="button" onClick={() => { setSteps(starter); setText(""); }}>
                 <RotateCcw size={16} aria-hidden="true" />
-                Bell pair
+                Starting example
               </button>
               <button type="button" onClick={() => { setSteps([]); setText(""); }}>
                 <Eraser size={16} aria-hidden="true" />
@@ -196,7 +213,7 @@ export function QuantumPage() {
 
           <div className="instrument">
             <ol className="tape">
-              {steps.length === 0 ? <li className="empty">No steps yet. Both bits are off, so you would always read 00.</li> : null}
+              {steps.length === 0 ? <li className="empty">No steps yet. Both switches are off.</li> : null}
               {steps.map((step, index) => (
                 <li key={step.id}>
                   <button type="button" onClick={() => remove(step.id)}>
@@ -207,14 +224,14 @@ export function QuantumPage() {
                 </li>
               ))}
             </ol>
-            <div className="readout" aria-label="Outcome probabilities">
+            <div className="readout" aria-label="How likely each result is">
               <ResponsiveContainer width="100%" height={168}>
                 <BarChart data={rows} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
                   <XAxis type="number" domain={[0, 1]} hide />
                   <YAxis
                     type="category"
                     dataKey="label"
-                    width={52}
+                    width={78}
                     axisLine={false}
                     tickLine={false}
                     tick={{ fill: "var(--color-panel-ink)", fontSize: 13 }}
@@ -236,33 +253,33 @@ export function QuantumPage() {
         </section>
 
         <section className="method" id="method" aria-labelledby="method-title">
-          <p className="kicker">Method</p>
+          <p className="kicker">Good to know</p>
           <h2 id="method-title">Three things worth knowing</h2>
           <div className="cards">
             <article>
-              <h3>The math is exact</h3>
-              <p>The bars are not a guess and not a random roll. Add a gate and they update from the real two-bit calculation.</p>
+              <h3>The numbers are exact</h3>
+              <p>The bars are not a guess. Add a step and they update from the real math for these two switches.</p>
             </article>
             <article>
-              <h3>The AI comes second</h3>
-              <p>The written explanation only runs when you ask. It is given the steps and the percentages already on the screen, and told not to change them.</p>
+              <h3>The written note comes second</h3>
+              <p>It only runs when you ask. It is given the steps and the chances already on the screen, and told not to change them.</p>
             </article>
             <article>
-              <h3>Why only two bits</h3>
-              <p>Two bits have four possible readings, so the whole result fits on one panel. A bigger circuit would be a long list of chances.</p>
+              <h3>Why only two</h3>
+              <p>Two switches have four possible results, so the whole answer fits on one panel.</p>
             </article>
           </div>
         </section>
 
         <section className="explain" id="explain" aria-labelledby="explain-title">
           <p className="kicker">Explain</p>
-          <h2 id="explain-title">A longer explanation of this exact circuit</h2>
+          <h2 id="explain-title">A longer note about this setup</h2>
           <p className="hint">
-            The sentence under the bars is automatic. This button asks for a longer version in everyday language, still tied to the percentages you see.
+            The sentence under the bars updates by itself. This button asks for a longer version in everyday words, still using those same chances.
           </p>
           <form onSubmit={onExplain}>
             <button className="go" type="submit" disabled={busy}>
-              {busy ? "Writing…" : "Explain this circuit"}
+              {busy ? "Writing…" : "Explain this setup"}
             </button>
           </form>
           {error ? (
@@ -275,13 +292,13 @@ export function QuantumPage() {
               {text}
             </article>
           ) : (
-            <p className="hint">Nothing is sent until you click. Clearing the circuit does not call the model.</p>
+            <p className="hint">Nothing is sent until you click.</p>
           )}
         </section>
       </main>
       <footer className="foot">
         <span>AI Quantum</span>
-        <span>The bars are the chances. The words under them say the same thing without the symbols.</span>
+        <span>The bars are the chances. The sentence under them says the same thing in words.</span>
       </footer>
     </>
   );

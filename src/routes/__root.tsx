@@ -10,11 +10,10 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "AI Quantum — a two-qubit circuit you can run" },
+      { title: "AI Quantum — two switches you can try" },
       {
         name: "description",
-        content:
-          "Add gates, see the exact two-qubit probabilities, then ask for an explanation of that measurement.",
+        content: "Add a step, see how likely each result is, then read it in everyday words.",
       },
       { name: "theme-color", content: "#f3f0e8" },
     ],
