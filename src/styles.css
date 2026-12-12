@@ -896,6 +896,19 @@
   overflow-wrap: anywhere;
 }
 
+.forecast-list {
+  margin: 12px 0 0;
+  padding: 0 0 0 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.forecast-list li {
+  color: var(--color-ink);
+  font-size: 16px;
+  line-height: 1.45;
+}
+
 .course-cols {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));

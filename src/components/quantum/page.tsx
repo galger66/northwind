@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Atom, Eraser, RotateCcw } from "lucide-react";
 import { Algorithms } from "./algorithms";
+import { Forecasts } from "./forecasts";
 import { Paint } from "./paint";
 import { BeginnerTest, Definitions } from "./test";
 import { MindQuotes, WordOfTheDay } from "./daily";
@@ -31,6 +32,7 @@ const pageLinks = [
   [
     ["courses", "Courses"],
     ["people", "People"],
+    ["forecasts", "Forecasts"],
   ],
 ] as const;
 
@@ -571,6 +573,8 @@ export function QuantumPage() {
             ))}
           </div>
         </section>
+
+        <Forecasts />
 
         <section className="method" id="courses" aria-labelledby="courses-title">
           <p className="kicker">Free courses</p>
