@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Atom, Eraser, RotateCcw } from "lucide-react";
 import { Algorithms } from "./algorithms";
@@ -9,6 +9,30 @@ import { Ticker } from "./ticker";
 import { Updates } from "./updates";
 import { explainCircuit } from "./explain";
 import { runCircuit, starter, type GateName, type Qubit, type Step } from "./math";
+
+const pageLinks = [
+  [
+    ["updates", "Updates"],
+    ["word", "Word"],
+    ["quotes", "Quotes"],
+  ],
+  [
+    ["learn", "Learn"],
+    ["define", "Definitions"],
+    ["algorithms", "Algorithms"],
+    ["test", "Test"],
+  ],
+  [
+    ["bench", "Try it"],
+    ["paint", "Paint"],
+    ["words", "In words"],
+    ["explain", "Explain"],
+  ],
+  [
+    ["courses", "Courses"],
+    ["people", "People"],
+  ],
+] as const;
 
 const gates: GateName[] = ["H", "X", "Y", "Z"];
 
@@ -196,12 +220,29 @@ export function QuantumPage() {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [here, setHere] = useState("");
 
   const result = useMemo(() => runCircuit(steps), [steps]);
   const rows = readings.map((label, index) => ({
     label,
     p: result.probabilities[index],
   }));
+
+  useEffect(() => {
+    const ids = pageLinks.flat().map(([id]) => id);
+    const nodes = ids.map((id) => document.getElementById(id)).filter((node) => node !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (visible) setHere(visible.target.id);
+      },
+      { rootMargin: "-15% 0px -55% 0px", threshold: [0.15, 0.4] },
+    );
+    for (const node of nodes) observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
   function showLesson(next: Step[]) {
     setSteps(next);
@@ -257,20 +298,16 @@ export function QuantumPage() {
           <Atom size={18} strokeWidth={2} aria-hidden="true" />
           AI Quantum
         </a>
-        <nav className="toplinks" aria-label="Page">
-          <a href="#updates">Updates</a>
-          <a href="#word">Word</a>
-          <a href="#quotes">Quotes</a>
-          <a href="#learn">Learn</a>
-          <a href="#define">Definitions</a>
-          <a href="#algorithms">Algorithms</a>
-          <a href="#test">Test</a>
-          <a href="#bench">Try it</a>
-          <a href="#paint">Paint</a>
-          <a href="#words">In words</a>
-          <a href="#explain">Explain</a>
-          <a href="#courses">Free courses</a>
-          <a href="#people">People</a>
+        <nav className="toplinks" aria-label="On this page">
+          {pageLinks.map((group) => (
+            <span className="navgroup" key={group[0][0]}>
+              {group.map(([id, label]) => (
+                <a key={id} href={`#${id}`} aria-current={here === id ? "true" : undefined}>
+                  {label}
+                </a>
+              ))}
+            </span>
+          ))}
         </nav>
       </header>
       <main id="top">

@@ -24,7 +24,7 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 72px;
+    scroll-padding-top: 118px;
   }
 
   body {
@@ -181,12 +181,12 @@
   top: 0;
   z-index: 20;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  gap: 4px 16px;
   min-height: 64px;
-  padding: 0 20px;
-  background: color-mix(in srgb, var(--color-bg) 88%, transparent);
+  padding: 8px 20px 0;
+  background: color-mix(in srgb, var(--color-bg) 92%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--color-line);
 }
@@ -209,20 +209,50 @@
 
 .toplinks {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 12px 18px;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+
+.toplinks::-webkit-scrollbar {
+  display: none;
+}
+
+.navgroup {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  margin-right: 8px;
+  padding-right: 8px;
+  border-right: 1px solid var(--color-line);
+}
+
+.navgroup:last-child {
+  margin-right: 0;
+  padding-right: 0;
+  border-right: 0;
 }
 
 .toplinks a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
   color: var(--color-muted);
   text-decoration: none;
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
-.toplinks a:hover {
+.toplinks a:hover,
+.toplinks a[aria-current="true"] {
   color: var(--color-ink);
+  background: #fffdf8;
 }
 
 .hero,
@@ -925,8 +955,10 @@
 }
 
 @media (max-width: 800px) {
-  .toplinks {
-    display: none;
+  .method,
+  .explain,
+  .hero {
+    padding: 36px 20px;
   }
 
   .bench,
