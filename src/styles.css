@@ -631,6 +631,36 @@
   color: var(--color-muted);
 }
 
+.algos {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.algos article {
+  border: 1px solid var(--color-line);
+  border-radius: 16px;
+  padding: 18px 18px 20px;
+  background: #fffdf8;
+}
+
+.algos h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+}
+
+.algo-job {
+  margin: 6px 0 0;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.algo-catch {
+  color: var(--color-muted);
+}
+
 .word-card {
   max-width: 40em;
   margin-top: 20px;
