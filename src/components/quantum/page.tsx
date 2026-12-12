@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from "recharts";
 import { Atom, Eraser, RotateCcw } from "lucide-react";
 import { BeginnerTest, Definitions } from "./test";
+import { MindQuotes, WordOfTheDay } from "./daily";
 import { Ticker } from "./ticker";
 import { Updates } from "./updates";
 import { explainCircuit } from "./explain";
@@ -256,6 +257,8 @@ export function QuantumPage() {
         </a>
         <nav className="toplinks" aria-label="Page">
           <a href="#updates">Updates</a>
+          <a href="#word">Word</a>
+          <a href="#quotes">Quotes</a>
           <a href="#learn">Learn</a>
           <a href="#define">Definitions</a>
           <a href="#test">Test</a>
@@ -288,6 +291,9 @@ export function QuantumPage() {
             Start the lesson
           </a>
         </section>
+
+        <WordOfTheDay />
+        <MindQuotes />
 
         <Updates />
 

@@ -631,6 +631,60 @@
   color: var(--color-muted);
 }
 
+.word-card {
+  max-width: 40em;
+  margin-top: 20px;
+  padding: 22px 22px 24px;
+  border: 1px solid var(--color-line);
+  border-radius: 18px;
+  background: #fffdf8;
+}
+
+.word-card strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(36px, 5vw, 52px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.word-card p {
+  max-width: 36em;
+}
+
+.quotes {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+}
+
+.quotes blockquote {
+  margin: 0;
+  padding: 18px 18px 16px;
+  border: 0;
+  border-left: 3px solid var(--color-accent);
+  border-radius: 0 16px 16px 0;
+  background: #fffdf8;
+}
+
+.quotes p {
+  margin: 0;
+  max-width: 40em;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.35;
+}
+
+.quotes footer {
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
 .people {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
