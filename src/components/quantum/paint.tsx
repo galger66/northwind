@@ -206,6 +206,7 @@ export function Paint() {
     }
   }
 
+  const [empty, setEmpty] = useState(true);
   const chances = result.probabilities
     .map((value, index) => ({ value, name: NAMES[index] }))
     .filter((item) => item.value >= 0.02)
@@ -215,99 +216,28 @@ export function Paint() {
   return (
     <section className="method" id="paint" aria-labelledby="paint-title">
       <p className="kicker">Paint</p>
-      <h2 id="paint-title">Make a painting with the two switches</h2>
+      <h2 id="paint-title">Draw in the box</h2>
       <p className="lede">
-        Draw on the page. Each dab takes its color from the chances below. This is the same math as the panel above, running here in the browser. It is not a quantum computer in a lab.
+        The brush uses four colors. The percentages say how often each one shows up. Change them, then keep drawing.
       </p>
-      <p className="hint">A dab right now is about {chances}.</p>
-      <div className="paint-tools">
-        <button type="button" aria-pressed={mode === "look"} onClick={() => setMode("look")}>
-          After you look
-        </button>
-        <button type="button" aria-pressed={mode === "mix"} onClick={() => setMode("mix")}>
-          Before you look
-        </button>
-        <label>
-          Brush
-          <input
-            type="range"
-            min={8}
-            max={42}
-            value={size}
-            aria-label="Brush size"
-            onChange={(event) => setSize(Number(event.target.value))}
-          />
-        </label>
-        <button type="button" onClick={() => setSteps((prev) => [...prev, { id: crypto.randomUUID(), kind: "H", qubit: 0 }])}>
-          Mix the right switch
-        </button>
-        <button type="button" onClick={() => setSteps((prev) => [...prev, { id: crypto.randomUUID(), kind: "H", qubit: 1 }])}>
-          Mix the left switch
-        </button>
-        <button
-          type="button"
-          onClick={() => setSteps((prev) => [...prev, { id: crypto.randomUUID(), kind: "CNOT", control: 0, target: 1 }])}
-        >
-          Link them
-        </button>
-        <button type="button" onClick={() => setSteps(starter)}>
-          Reset the chances
-        </button>
-        <button type="button" onClick={layWash}>
-          Lay a wash
-        </button>
-        <button type="button" onClick={scatter}>
-          Scatter color
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            strokes.current.pop();
-            redraw();
-          }}
-        >
-          Undo
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            strokes.current = [];
-            washed.current = false;
-            fit();
-          }}
-        >
-          Start over
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            const bg = bgRef.current;
-            const fg = fgRef.current;
-            if (!bg || !fg) return;
-            const out = document.createElement("canvas");
-            out.width = fg.width;
-            out.height = fg.height;
-            const ctx = out.getContext("2d");
-            if (!ctx) return;
-            ctx.drawImage(bg, 0, 0);
-            ctx.drawImage(fg, 0, 0);
-            const link = document.createElement("a");
-            link.href = out.toDataURL("image/png");
-            link.download = "quantum-painting.png";
-            link.click();
-          }}
-        >
-          Save the painting
-        </button>
-      </div>
+      <ul className="swatches">
+        {NAMES.map((name, index) => (
+          <li key={name}>
+            <i style={{ background: `rgb(${PIGMENTS[index].join(",")})` }} />
+            <span>{name}</span>
+            <b>{Math.round(result.probabilities[index] * 100)}%</b>
+          </li>
+        ))}
+      </ul>
       <div className="easel" ref={boxRef}>
         <canvas ref={bgRef} aria-hidden="true" />
         <canvas
           ref={fgRef}
-          aria-label="Painting canvas. Draw with a pointer, or use Scatter color."
+          aria-label="Painting canvas. Draw with a pointer, or use Sprinkle."
           onPointerDown={(event) => {
             event.currentTarget.setPointerCapture(event.pointerId);
             drawing.current = true;
+            setEmpty(false);
             strokes.current.push([]);
             const here = point(event);
             last.current = here;
@@ -328,10 +258,117 @@ export function Paint() {
             last.current = null;
           }}
         />
+        {empty ? <p className="easel-hint">Draw here</p> : null}
       </div>
-      <p className="hint">
-        After you look, each dab picks one color by the chances. Before you look, every dab is the blend of those chances. The wash uses the same mix as a soft background.
-      </p>
+      <div className="paint-groups">
+        <div>
+          <h3>Brush</h3>
+          <div className="paint-tools">
+            <button type="button" aria-pressed={mode === "look"} onClick={() => setMode("look")}>
+              Pick a color
+            </button>
+            <button type="button" aria-pressed={mode === "mix"} onClick={() => setMode("mix")}>
+              Blend them
+            </button>
+            <label>
+              Size
+              <input
+                type="range"
+                min={8}
+                max={42}
+                value={size}
+                aria-label="Brush size"
+                onChange={(event) => setSize(Number(event.target.value))}
+              />
+            </label>
+          </div>
+          <p className="hint">
+            {mode === "look"
+              ? "Each dab picks one color, using the percentages above."
+              : "Each dab mixes the colors together, using those same percentages."}
+          </p>
+        </div>
+        <div>
+          <h3>Change the colors</h3>
+          <div className="paint-tools">
+            <button type="button" onClick={() => setSteps((prev) => [...prev, { id: crypto.randomUUID(), kind: "H", qubit: 0 }])}>
+              Mix right
+            </button>
+            <button type="button" onClick={() => setSteps((prev) => [...prev, { id: crypto.randomUUID(), kind: "H", qubit: 1 }])}>
+              Mix left
+            </button>
+            <button
+              type="button"
+              onClick={() => setSteps((prev) => [...prev, { id: crypto.randomUUID(), kind: "CNOT", control: 0, target: 1 }])}
+            >
+              Link
+            </button>
+            <button type="button" onClick={() => setSteps(starter)}>
+              Reset
+            </button>
+          </div>
+          <p className="hint">Right now a dab is about {chances}.</p>
+        </div>
+        <div>
+          <h3>The picture</h3>
+          <div className="paint-tools">
+            <button type="button" onClick={layWash}>
+              Soft background
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEmpty(false);
+                scatter();
+              }}
+            >
+              Sprinkle
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                strokes.current.pop();
+                if (strokes.current.length === 0) setEmpty(true);
+                redraw();
+              }}
+            >
+              Undo
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                strokes.current = [];
+                washed.current = false;
+                setEmpty(true);
+                fit();
+              }}
+            >
+              Clear
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                const bg = bgRef.current;
+                const fg = fgRef.current;
+                if (!bg || !fg) return;
+                const out = document.createElement("canvas");
+                out.width = fg.width;
+                out.height = fg.height;
+                const ctx = out.getContext("2d");
+                if (!ctx) return;
+                ctx.drawImage(bg, 0, 0);
+                ctx.drawImage(fg, 0, 0);
+                const link = document.createElement("a");
+                link.href = out.toDataURL("image/png");
+                link.download = "quantum-painting.png";
+                link.click();
+              }}
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
